@@ -14,6 +14,7 @@ it is. Then check the result, and write
     _site/index.json          the catalogue for Orchestrion and the web UI,
                               with the recordings of its pieces
     _site/sync/<id>/<video>.json  when a recording plays the score's beats
+    _site/performances/<id>.json  a recording of the piece, transcribed
     _site/player.html         the page Orchestrion plays a YouTube video in
     _site/index.html          the library page
     _site/difficulty/         how difficulty is rated (tools/difficulty.py)
@@ -320,6 +321,106 @@ def publish_syncs(out, records, entries, syncs):
             (out / path).parent.mkdir(parents=True, exist_ok=True)
             (out / path).write_text(sync_text(sync), encoding="utf-8")
             entry["sync"] = path
+
+
+# ---- performances -----------------------------------------------------------
+#
+# catalogue/performances/<score id>.json: a recording of the piece,
+# transcribed (its notes and sustain pedal as played), which Orchestrion can
+# play the score as. It is aligned to the score in the app, so it isn't tied
+# to a version of the score. Only of a recording free to publish so: public
+# domain, CC0 or CC BY (credited by performer, source and licence).
+#
+#   {"version": 1, "performer": "<name, may be empty>", "source": "<where the
+#    recording is from>", "license": "<its licence>",
+#    "notes": [{"time": <s>, "duration": <s>, "midi": <pitch>,
+#               "velocity": <1 to 127>}, ...],
+#    "sustain": [{"time": <s>, "value": <0 to 1>}, ...]}
+#
+# index.json links it by score id: "performances": {"<id>": "performances/<id>.json"}.
+
+PERFORMANCES = ROOT / "catalogue" / "performances"
+PERFORMANCE_VERSION = 1
+PERFORMANCE_FIELDS = {"version", "performer", "source", "license", "notes", "sustain"}
+
+
+def check_performance(data):
+    """The performance as the site gives it, or a BuildError."""
+    if not isinstance(data, dict) or set(data) != PERFORMANCE_FIELDS:
+        raise BuildError(f"it must have exactly {sorted(PERFORMANCE_FIELDS)}")
+    if data["version"] != PERFORMANCE_VERSION:
+        raise BuildError(f"version {data['version']!r}, not {PERFORMANCE_VERSION}")
+    for field in ("performer", "source", "license"):
+        if not isinstance(data[field], str):
+            raise BuildError(f"{field} must be a string")
+    if not data["source"] or not data["license"]:
+        raise BuildError("no source or no licence")
+    number = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+    integer = lambda v: isinstance(v, int) and not isinstance(v, bool)
+    notes = data["notes"]
+    if not isinstance(notes, list) or not notes:
+        raise BuildError("no notes")
+    for i, note in enumerate(notes, 1):
+        if (not isinstance(note, dict) or set(note) != {"time", "duration", "midi", "velocity"}
+                or not number(note["time"]) or note["time"] < 0
+                or not number(note["duration"]) or note["duration"] < 0
+                or not integer(note["midi"]) or not 0 <= note["midi"] <= 127
+                or not integer(note["velocity"]) or not 0 <= note["velocity"] <= 127):
+            raise BuildError(f"note {i}: it must be {{time, duration, midi, velocity}}, "
+                             "times not negative, midi and velocity 0 to 127")
+    sustain = data["sustain"]
+    if not isinstance(sustain, list):
+        raise BuildError("sustain must be a list")
+    for i, change in enumerate(sustain, 1):
+        if (not isinstance(change, dict) or set(change) != {"time", "value"}
+                or not number(change["time"]) or change["time"] < 0
+                or not number(change["value"]) or not 0 <= change["value"] <= 1):
+            raise BuildError(f"sustain change {i}: it must be {{time, value}}, "
+                             "time not negative, value 0 to 1")
+    return data
+
+
+def performance_text(performance):
+    """A performance as written in the catalogue and the site: a note a line."""
+    head = json.dumps({k: performance[k] for k in ("version", "performer", "source", "license")},
+                      ensure_ascii=False)[:-1]
+    notes = ",\n".join("  " + json.dumps(note) for note in performance["notes"])
+    sustain = ",\n".join("  " + json.dumps(change) for change in performance["sustain"])
+    return f'{head},\n "notes": [\n{notes}\n ],\n "sustain": [\n{sustain}\n ]}}\n'
+
+
+def load_performances(records):
+    """The catalogue's performances, {score id: performance}, of records in
+    `records`; a BuildError for any that isn't. Without `records` being the
+    whole catalogue, the others are skipped."""
+    ids = {record["id"] for record in records}
+    performances = {}
+    for path in sorted(PERFORMANCES.glob("*.json")) if PERFORMANCES.exists() else []:
+        score_id, name = path.stem, f"performances/{path.name}"
+        if score_id not in ids:
+            if not (ROOT / "catalogue" / f"{score_id}.json").exists():
+                raise BuildError(f"{name}: no record {score_id}")
+            continue
+        try:
+            performances[score_id] = check_performance(
+                json.loads(path.read_text(encoding="utf-8")))
+        except (ValueError, BuildError) as error:
+            raise BuildError(f"{name}: {error}")
+    return performances
+
+
+def publish_performances(out, built, performances):
+    """Writes the performances of the scores built into out/performances/;
+    their links for index.json, by score id."""
+    links = {}
+    for score_id, performance in sorted(performances.items()):
+        if score_id not in built:
+            continue
+        path = f"performances/{score_id}.json"
+        (out / path).parent.mkdir(parents=True, exist_ok=True)
+        (out / path).write_text(performance_text(performance), encoding="utf-8")
+        links[score_id] = path
+    return links
 
 
 def load_catalogue(only=None):
@@ -1263,8 +1364,10 @@ def check_recordings_only():
     recordings = {record["id"]: record["recordings"] for record in records
                   if record["recordings"]}
     syncs = load_syncs(records)
+    performances = load_performances(records)
     missing = check_videos(recordings)
-    log(f"recordings of {len(recordings)} pieces checked, and {len(syncs)} syncs" +
+    log(f"recordings of {len(recordings)} pieces checked, {len(syncs)} syncs and "
+        f"{len(performances)} performances" +
         (f"; videos missing: {', '.join(missing)}" if missing else ""))
     return 1 if missing else 0
 
@@ -1282,6 +1385,7 @@ def build(args):
     log(f"LilyPond: {lilypond}")
     records = load_catalogue(args.only)
     syncs = load_syncs(records)
+    performances = load_performances(records)
     model = json.loads(difficulty.MODEL.read_text(encoding="utf-8"))
 
     out = Path(args.out).resolve()
@@ -1344,6 +1448,7 @@ def build(args):
 
     built = {entry["id"] for entry in entries}
     publish_syncs(out, records, entries, syncs)
+    performance_links = publish_performances(out, built, performances)
     index = {
         "schemaVersion": SCHEMA_VERSION,
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1353,6 +1458,9 @@ def build(args):
         # the scores that built. An addition an older Orchestrion ignores.
         "recordings": {record["id"]: record["recordings"] for record in records
                        if record["recordings"] and record["id"] in built},
+        # Recordings transcribed, by score id: what Orchestrion can play the
+        # score as. An addition an older Orchestrion ignores.
+        "performances": performance_links,
     }
     (out / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n",
                                     encoding="utf-8")

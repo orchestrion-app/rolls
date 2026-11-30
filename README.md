@@ -163,6 +163,18 @@ and links each from its recording's entry in `index.json`
 (its bars are counted as played, repeats unrolled): if the score changes, the
 build warns, and the sync is worth checking in the app.
 
+### Its performance
+
+A piece can have a **performance**: a recording of it, transcribed (its notes
+and sustain pedal as played), that Orchestrion plays the score as. It is
+aligned to the score in the app, so a new version of the score needs no new
+transcription. Only of recordings free to publish so (public domain, CC0, CC
+BY), credited by performer, source and licence. It is in
+`catalogue/performances/<score id>.json`, in the format Orchestrion reads from
+its data folder (`performances/<score id>.json`). The build checks it,
+publishes it as `performances/<score id>.json` and links it from `index.json`
+(`"performances": {"<id>": "performances/<id>.json"}`).
+
 ## Licence
 
 The code is GPL-3.0-or-later. Each score keeps the licence of its source
