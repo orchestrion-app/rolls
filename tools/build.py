@@ -1161,7 +1161,7 @@ def difficulty_page(model):
   releases, and the split into a rhythm and a notes level, are our own.</p>
   <ol class="references">{refs}</ol>
   <p class="hint">Method {e(model['method'])}. The code and the calibration data are in
-  <a href="https://github.com/saintmatthieu/rolls/tree/main/tools">the repository</a>
+  <a href="https://github.com/orchestrion-app/rolls/tree/main/tools">the repository</a>
   (<code>difficulty.py</code>, <code>calibrate.py</code>, <code>difficulty-calibration.tsv</code>).</p>
 </article>"""
     return page("How difficulty is rated — Rolls", body, "difficulty/",

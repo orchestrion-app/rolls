@@ -9,7 +9,7 @@
   ],
   "source": {
     "kind": "musicxml",
-    "repository": "https://github.com/saintmatthieu/Orchestrion",
+    "repository": "https://github.com/orchestrion-app/Orchestrion",
     "commit": "572fee9822acf67afe3dfa389e0413f77902fdcc",
     "path": "scores/Ah vous dirai-je, Maman - Variation 8.mxl",
     "edition": "Mozarts Werke, Serie 21 No. 6, Breitkopf & Härtel, 1878",

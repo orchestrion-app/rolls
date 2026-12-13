@@ -20,7 +20,7 @@ elsewhere.
   is the score's id, used in its URLs (`scores/<id>.mxl`, `s/<id>/`): chosen
   once, never renamed.
 - `tools/build.py` fetches each source, updates it with `convert-ly`, converts
-  it with [lilyport](https://github.com/saintmatthieu/lilyport) (a MusicXML
+  it with [lilyport](https://github.com/orchestrion-app/lilyport) (a MusicXML
   source is taken as it is), checks it (the licence its source declares, in
   its header or its `<rights>`, the MusicXML 4.0 schema), and writes the
   site into `_site/`: the scores, a page for each with a preview of its first
