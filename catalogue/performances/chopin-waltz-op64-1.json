@@ -1,4 +1,4 @@
-{"version": 1, "performer": "Olga Gurevich", "source": "Musopen", "license": "Public domain",
+{"version": 1, "performer": "Olga Gurevich", "source": "Musopen", "license": "Public domain", "recording": {"url": "https://upload.wikimedia.org/wikipedia/commons/9/93/Chopin_-_Waltz_No._6_in_D-flat_major%2C_Op._64%2C_No._1_%27Minute%27_%28Olga_Gurevich%29.flac", "page": "https://commons.wikimedia.org/wiki/File:Chopin_-_Waltz_No._6_in_D-flat_major,_Op._64,_No._1_%27Minute%27_(Olga_Gurevich).flac"},
  "notes": [
   {"time": 0.2921, "duration": 0.6557, "midi": 68, "velocity": 44},
   {"time": 0.9584, "duration": 0.2266, "midi": 67, "velocity": 50},

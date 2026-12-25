@@ -1,4 +1,4 @@
-{"version": 1, "performer": "Robin Alciatore", "source": "Musopen", "license": "Public domain",
+{"version": 1, "performer": "Robin Alciatore", "source": "Musopen", "license": "Public domain", "recording": {"url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg", "page": "https://commons.wikimedia.org/wiki/File:Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg"},
  "notes": [
   {"time": 2.2144, "duration": 2.4556, "midi": 43, "velocity": 62},
   {"time": 3.0148, "duration": 2.3752, "midi": 66, "velocity": 68},

@@ -333,21 +333,30 @@ def publish_syncs(out, records, entries, syncs):
 #
 #   {"version": 1, "performer": "<name, may be empty>", "source": "<where the
 #    recording is from>", "license": "<its licence>",
+#    "recording": {"url": "<the audio file>", "page": "<its page>"},
 #    "notes": [{"time": <s>, "duration": <s>, "midi": <pitch>,
 #               "velocity": <1 to 127>}, ...],
 #    "sustain": [{"time": <s>, "value": <0 to 1>}, ...]}
+#
+# "recording" is optional: where the app downloads the recording to play
+# beside its own. Orchestrion reads it from this same file and accepts only
+# a https address on upload.wikimedia.org (its Transcription.cpp).
 #
 # index.json links it by score id: "performances": {"<id>": "performances/<id>.json"}.
 
 PERFORMANCES = ROOT / "catalogue" / "performances"
 PERFORMANCE_VERSION = 1
 PERFORMANCE_FIELDS = {"version", "performer", "source", "license", "notes", "sustain"}
+OPTIONAL_PERFORMANCE_FIELDS = {"recording"}
 
 
 def check_performance(data):
     """The performance as the site gives it, or a BuildError."""
-    if not isinstance(data, dict) or set(data) != PERFORMANCE_FIELDS:
-        raise BuildError(f"it must have exactly {sorted(PERFORMANCE_FIELDS)}")
+    if (not isinstance(data, dict)
+            or not PERFORMANCE_FIELDS <= set(data)
+            <= PERFORMANCE_FIELDS | OPTIONAL_PERFORMANCE_FIELDS):
+        raise BuildError(f"it must have exactly {sorted(PERFORMANCE_FIELDS)}, "
+                         f"plus optionally {sorted(OPTIONAL_PERFORMANCE_FIELDS)}")
     if data["version"] != PERFORMANCE_VERSION:
         raise BuildError(f"version {data['version']!r}, not {PERFORMANCE_VERSION}")
     for field in ("performer", "source", "license"):
@@ -355,6 +364,15 @@ def check_performance(data):
             raise BuildError(f"{field} must be a string")
     if not data["source"] or not data["license"]:
         raise BuildError("no source or no licence")
+    if "recording" in data:
+        recording = data["recording"]
+        if (not isinstance(recording, dict) or set(recording) != {"url", "page"}
+                or not isinstance(recording["url"], str)
+                or not recording["url"].startswith("https://upload.wikimedia.org/")
+                or not isinstance(recording["page"], str)):
+            raise BuildError("recording: it must be {url, page}, the url being the "
+                             "audio file's https address on upload.wikimedia.org, "
+                             "the only host Orchestrion downloads from")
     number = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
     integer = lambda v: isinstance(v, int) and not isinstance(v, bool)
     notes = data["notes"]
@@ -382,7 +400,10 @@ def check_performance(data):
 
 def performance_text(performance):
     """A performance as written in the catalogue and the site: a note a line."""
-    head = json.dumps({k: performance[k] for k in ("version", "performer", "source", "license")},
+    keys = ["version", "performer", "source", "license"]
+    if "recording" in performance:
+        keys.append("recording")
+    head = json.dumps({k: performance[k] for k in keys},
                       ensure_ascii=False)[:-1]
     notes = ",\n".join("  " + json.dumps(note) for note in performance["notes"])
     sustain = ",\n".join("  " + json.dumps(change) for change in performance["sustain"])

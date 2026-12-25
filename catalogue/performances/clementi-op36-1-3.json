@@ -1,4 +1,4 @@
-{"version": 1, "performer": "Alessio Cesaroni", "source": "Musopen", "license": "CC0",
+{"version": 1, "performer": "Alessio Cesaroni", "source": "Musopen", "license": "CC0", "recording": {"url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Clementi%2C_Sonatina_N.1_-_3_Mov._Vivace.ogg", "page": "https://commons.wikimedia.org/wiki/File:Clementi,_Sonatina_N.1_-_3_Mov._Vivace.ogg"},
  "notes": [
   {"time": 0.2766, "duration": 0.2588, "midi": 48, "velocity": 53},
   {"time": 0.277, "duration": 0.1221, "midi": 76, "velocity": 67},
