@@ -3,7 +3,7 @@
   "composer": "Frédéric Chopin",
   "opus": "Op. 28 No. 4",
   "instrument": "Piano",
-  "tags": ["piano"],
+  "tags": ["piano", "romantic"],
   "source": {
     "kind": "mutopia",
     "mutopiaId": 468,

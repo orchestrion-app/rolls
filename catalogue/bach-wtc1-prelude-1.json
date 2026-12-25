@@ -3,7 +3,7 @@
   "composer": "Johann Sebastian Bach",
   "opus": "BWV 846",
   "instrument": "Piano",
-  "tags": ["piano"],
+  "tags": ["piano", "baroque"],
   "source": {
     "kind": "mutopia",
     "mutopiaId": 5,

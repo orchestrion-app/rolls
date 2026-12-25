@@ -4,7 +4,9 @@
   "opus": "Op. 13",
   "instrument": "Piano",
   "tags": [
-    "piano"
+    "piano",
+    "classical",
+    "romantic"
   ],
   "source": {
     "kind": "mutopia",

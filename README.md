@@ -18,7 +18,11 @@ elsewhere.
   "musicxml"`, such as the Mozart variations bundled with Orchestrion), the
   repository, commit and file, and the edition it is transcribed from. The file name
   is the score's id, used in its URLs (`scores/<id>.mxl`, `s/<id>/`): chosen
-  once, never renamed.
+  once, never renamed. Its `tags` classify it for the library page's search
+  and for Orchestrion's filters: the instrument (`piano`), a teaching piece
+  (`teaching`), and its style — `baroque`, `classical`, `romantic`,
+  `impressionist` or `ragtime`. A score on the boundary between two styles
+  carries both, as Beethoven's do (`classical` and `romantic`).
 - `tools/build.py` fetches each source, updates it with `convert-ly`, converts
   it with [lilyport](https://github.com/orchestrion-app/lilyport) (a MusicXML
   source is taken as it is), checks it (the licence its source declares, in

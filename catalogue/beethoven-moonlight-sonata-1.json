@@ -3,7 +3,7 @@
   "composer": "Ludwig van Beethoven",
   "opus": "Op. 27 No. 2",
   "instrument": "Piano",
-  "tags": ["piano"],
+  "tags": ["piano", "classical", "romantic"],
   "source": {
     "kind": "mutopia",
     "mutopiaId": 276,

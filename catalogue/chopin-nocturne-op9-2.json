@@ -3,7 +3,7 @@
   "composer": "Frédéric Chopin",
   "opus": "Op. 9 No. 2",
   "instrument": "Piano",
-  "tags": ["piano"],
+  "tags": ["piano", "romantic"],
   "source": {
     "kind": "mutopia",
     "mutopiaId": 1590,
